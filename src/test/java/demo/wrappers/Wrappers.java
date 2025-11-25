@@ -15,6 +15,30 @@ public class Wrappers {
     /*
      * Write your selenium wrappers here
      */
+    public static void gotourl(WebDriver driver, String url) {
+        driver.get(url);
+        new WebDriverWait(driver, Duration.ofSeconds(10)).until(
+                webDriver -> ((JavascriptExecutor) webDriver).executeScript("return document.readyState")
+                        .equals("complete"));
+    }
+
+    public static String getText(WebElement ele) {
+        return ele.getText();
+    }
+
+    public static void visisblityOfElement(WebDriver driver, By locator) {
+        try {
+            WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
+            WebElement status = wait.until(ExpectedConditions.visibilityOfElementLocated(locator));
+            if (status.isDisplayed()) {
+                WebElement ele = driver.findElement(locator);
+                ele.click();
+
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
     public static void scrollAndClick(WebDriver driver, By locator) {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
@@ -38,100 +62,77 @@ public class Wrappers {
         }
     }
 
-    public static boolean checkdeatils(WebDriver driver, WebElement ele, String moviectegory) {
+    public static List<String> checkdeatils(WebDriver driver, WebElement ele) {
+        WebElement movietype = ele.findElement(By.xpath(
+                ".//div[starts-with(@class,'badge-shape ')]//badge-shape[not (contains(@aria-label,'Buy or rent'))]"));
+        WebElement moviecategory = ele
+                .findElement(By.xpath(".//span[contains(@class,'grid-movie-renderer-metadata')]"));
 
-        boolean status = false;
-        String actualtext = ele.getText();
-        System.out.println(actualtext);
-        if (actualtext.contains(moviectegory)) {
-            status = true;
-            System.out.println(status);
-        }
-        return status;
+        System.out.println(movietype.getText());
+        String moviectegorystr = moviecategory.getText().split("[^A-Za-z]")[0].toLowerCase();
+        System.out.println(moviectegorystr);
+        String movietypestr = movietype.getText();
+        return Arrays.asList(moviectegorystr, movietypestr);
+
     }
 
-    public static boolean moveRightextrem(WebDriver driver, WebElement element) {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(20));
-        boolean status = element.isDisplayed();
-        boolean returnvalue = false;
+    public static void moveRightextrem(WebDriver driver, WebElement element) {
+
         int count = 0;
         try {
-            while (status) {
+            while (element.isDisplayed()) {
                 element.click();
                 Thread.sleep(2000);
-                status = element.isDisplayed();
-                returnvalue = true;
                 count++;
+
             }
-            System.out.println("rightarrow clicked " + count);
+            System.out.println("count is------" + count);
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return returnvalue;
+
     }
 
-    public static boolean likecount(WebDriver driver, WebElement ele, int count) {
-        boolean status = false;
+    public static int musicDetails(WebDriver driver, List<WebElement> ele) {
+        int likecount = 0;
         try {
-            String str = ele.getText();
-            System.out.println(str);
-            int likecount = Integer.parseInt(str.replaceAll("[^0-9]", "").trim());
+
+            WebElement playlistcount = ele.get(ele.size() - 1)
+                    .findElement(By.xpath(".//a[contains(@class,'content-image')]"));
+            System.out.println(playlistcount.getText());
+            WebElement title = ele.get(ele.size() - 1)
+                    .findElement(By.xpath(".//a[contains(@class,'model__title')]/span"));
+            String Actualtitle = title.getText();
+            System.out.println(Actualtitle);
+            likecount = Integer.parseInt(playlistcount.getText().replaceAll("[^0-9]", "").trim());
             System.out.println("intgert count is :" + likecount);
-            if (likecount <= count) {
-                status = true;
-            }
 
         } catch (Exception e) {
             e.printStackTrace();
-            status = false;
+
         }
-        return status;
+        return likecount;
     }
 
-    public static void Titleoflikesinlatestpost(WebDriver driver, int count) {
-        String str = null;
-
-        try {
-
-            // int len=ele.size();
-            // System.out.println("length ---"+len);
-            for (int i = 1; i <= count; i++) {
-
-                str =  driver.findElement(By.xpath("(//ytd-post-renderer//yt-formatted-string[@id='home-content-text'])//span["+i+"]")).getText();
-                System.out.println(str);
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public static int sumlikecout(WebDriver driver, int count) {
-        int sum = 0;
+    public static long sumoflikesforfisrt3posts(WebDriver driver, List<WebElement> ele,int count) {
+        long sum = 0;
         try {
 
             for (int i = 1; i <= count; i++) {
-                // (//span[text()='Latest news
-                // posts']/ancestor::div[@id="dismissible"]//span[@id="vote-count-middle"])[2]
-                Thread.sleep(3000);
-                String vote = driver
-                        .findElement(By.xpath("(//ytd-post-renderer//span[@id='vote-count-middle'])[" + i + "]"))
-                        .getText();
-                System.out.println(vote);
-                String s = vote.replaceAll("[0-9]", "");
-                System.out.println("string is "+vote);
-                String valuestirng=vote.replaceAll("[^0-9]", "");
-                System.out.println("---length is :"+valuestirng.length());
-                
-                int value = Integer.parseInt(valuestirng==null || valuestirng.isEmpty() ? "0":valuestirng);
-                System.out.println("value is: "+value);
-                switch (s) {
-                    case "k":
+                 WebElement text=ele.get(i).findElement(By.xpath(".//div[@id='header']"));
+                 System.out.println("title of element is "+i+" "+text.getText());
+                 String valuestirng=ele.get(i).findElement(By.xpath(".//span[@id='vote-count-middle']")).getText();
+                 char lastchar=valuestirng.charAt(valuestirng.length()-1);
+                 System.out.println(lastchar);
+                long value = Integer.parseInt(valuestirng == null || valuestirng.isEmpty() ? "0" : valuestirng);
+                System.out.println("value is: " + value);
+                switch (lastchar) {
+                    case 'k':
                         sum += value * 1000;
                         break;
 
-                    case "M": 
-                        sum += value * 10000;
+                    case 'M':
+                        sum += value * 100000;
                         break;
 
                     default:
